@@ -79,7 +79,7 @@ Both sit at the root of the namespace, so for `drone0` they're `/drone0/set_orig
 | Topic | Type | Parameter |
 | --- | --- | --- |
 | `sensor_measurements/imu` | `sensor_msgs/Imu` | `simple_ekf.predict_topic` |
-| `platform/info` | `as2_msgs/PlatformInfo` | `simple_ekf.platform_topic` |
+| None by default | `as2_msgs/PlatformInfo` | `simple_ekf.platform_topic` |
 | `ground_truth/pose` | Set per source | `simple_ekf.<source>.topic` |
 | None by default | `geometry_msgs/TwistStamped` | `simple_ekf.imu_model_fallback.body_rates_topic` |
 | None by default | `as2_msgs/Thrust` | `simple_ekf.imu_model_fallback.thrust_topic` |
@@ -88,8 +88,9 @@ Each source in `update_topics` sets its own topic and type. The type is one of
 `geometry_msgs/PoseStamped`, `geometry_msgs/PoseWithCovarianceStamped`, `nav_msgs/Odometry` and
 `mocap4r2_msgs/RigidBodies`. The default configuration has a single source on `ground_truth/pose`.
 
-`platform/info` tells the filter when the drone first goes offboard, which ends the correction it
-applies on the ground. The two fallback topics stand in for the IMU when it stops arriving.
+The platform topic, usually `platform/info`, tells the filter when the drone first goes offboard,
+which ends the correction it applies on the ground. Without it there's no such correction. The two
+fallback topics stand in for the IMU when it stops arriving.
 
 Setting `simple_ekf.internal_ekf_debug_topics` to a base name also publishes the filter's raw state
 under it, before smoothing. The plugin's

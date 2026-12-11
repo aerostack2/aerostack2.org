@@ -118,7 +118,7 @@ Each setting goes under `simple_ekf`, such as `simple_ekf.timer_hz`:
 | --- | --- | --- |
 | `predict_topic` | `sensor_measurements/imu` | The IMU topic, assumed to be in `base_link` |
 | `update_topics` | `["posestamped1"]` | The names of the correction sources, each with its own block |
-| `platform_topic` | `platform/info` | Where to read whether the drone is flying. Empty counts it as always flying |
+| `platform_topic` | empty | Where to read whether the drone is flying, such as `platform/info`, for the pre-flight correction. Empty counts it as always flying, so the correction never runs |
 | `use_arm` | false | Count the drone as flying once armed, instead of once in offboard |
 | `gravity` | 9.81 | Gravity, in m/s² |
 | `timer_hz` | 100.0 | How often the filter smooths `map → odom` and runs its checks, in Hz |
@@ -135,7 +135,7 @@ Each setting goes under `simple_ekf`, such as `simple_ekf.timer_hz`:
 | `earth_map_transform.static_tf` | true | Publish `earth → map` once, as a static transform |
 | `earth_map_transform.set_earth_map` | false | Place `map` with a fixed pose. Every source must then have `set_earth_map` false, or its first pose replaces it |
 | `earth_map_transform.fix_map_attitude` | true | Keep `map` level when a first pose in `earth` places it. False takes that pose's roll and pitch too |
-| `preflight_correction.variance` | 1e-5 | How firmly the state is held at the start pose until the drone first flies |
+| `preflight_correction.variance` | 1e-5 | How firmly the state is held at the start pose until the drone first flies, with `platform_topic` set |
 | `preflight_correction.position.x`, `.y`, `.z` | 0.0 | The start position in `map`, in meters |
 | `preflight_correction.orientation.roll`, `.pitch`, `.yaw` | 0.0 | The start orientation in `map`, in radians |
 | `verbose` | true | Log the filter's status |
@@ -147,6 +147,12 @@ The default source, `posestamped1`, reads a `PoseStamped` on `ground_truth/pose`
 Orientation variances are for the rotation about the x, y and z axes of `map`, in rad². That holds
 for `initial_covariance.orientation` and for a source's `orientation_covariance` or message
 covariance.
+
+The pre-flight correction only runs with `platform_topic` set, usually to `platform/info`. Until the
+drone first goes offboard, or arms with `use_arm`, it holds the state at `preflight_correction`'s
+pose, which lets the IMU biases settle before take-off. The estimate stays at that pose until then,
+even if the drone is carried around, and a floor that isn't level can end up in the accelerometer
+bias.
 
 When the IMU stops, the filter can predict from the commands sent to the drone instead, with the
 `imu_model_fallback` settings. They're described in the plugin's README.

@@ -126,8 +126,10 @@ An absolute source, like motion capture or a global localizer, corrects `map →
 drifts, like visual odometry, corrects `odom → base_link`, so its drift never reaches the global
 frame. The default is `true` for odometry messages and `false` for everything else.
 
-While the drone waits on the ground before its first flight, the filter knows it's still and pins
-the state at the origin of `map`. That lets the IMU biases settle before take-off.
+With `platform_topic` set to `platform/info`, the filter also knows when the drone waits on the
+ground before its first flight, and pins the state at the origin of `map` until then. That lets the
+IMU biases settle before take-off. It's off by default, because the pinned estimate doesn't move
+until the drone flies, even if the drone is carried around.
 
 The plugin's [README](https://github.com/aerostack2/aerostack2/tree/main/as2_state_estimator/plugins/simple_ekf)
 covers every parameter, the supported message types and how to tune the filter.
