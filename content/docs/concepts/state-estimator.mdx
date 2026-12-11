@@ -98,8 +98,9 @@ rest of the stack reads it with `get_origin`, which is what lets a mission fly t
 
 ### Simple EKF
 
-A 15-state extended Kalman filter. It predicts with the IMU and corrects with any number of
-sources listed in `update_topics`, each with its own topic, message type and noise:
+A 16-state extended Kalman filter, with the attitude as a quaternion. It predicts with the IMU and
+corrects with any number of sources listed in `update_topics`, each with its own topic, message
+type and noise:
 
 ```yaml title="config/config.yaml"
 /**:

@@ -101,8 +101,10 @@ has been called too. The origin can only be set once.
 
 ## Simple EKF
 
-`simple_ekf` is a 15-state extended Kalman filter, with position, velocity, attitude and the IMU
-biases. It predicts with every IMU message and corrects with each source listed in `update_topics`.
+`simple_ekf` is a 16-state extended Kalman filter, with position, velocity, attitude and the IMU
+biases. The attitude is a quaternion, so a pitch of ±90° and beyond, as in a loop, is handled like
+any other. It predicts with every IMU message and corrects with each source listed in
+`update_topics`.
 
 The filter starts once `map` is placed. That happens with the first pose of a source whose
 `set_earth_map` is true, or with the first IMU message when no source has it. The pose that places
@@ -138,6 +140,10 @@ Each setting goes under `simple_ekf`, such as `simple_ekf.timer_hz`:
 | `internal_ekf_debug_topics` | empty | A topic prefix for the filter's internal state. Empty turns it off |
 
 The default source, `posestamped1`, reads a `PoseStamped` on `ground_truth/pose` and places `map`.
+
+Orientation variances are for the rotation about the x, y and z axes of `map`, in rad². That holds
+for `initial_covariance.orientation` and for a source's `orientation_covariance` or message
+covariance.
 
 When the IMU stops, the filter can predict from the commands sent to the drone instead, with the
 `imu_model_fallback` settings. They're described in the plugin's README.
