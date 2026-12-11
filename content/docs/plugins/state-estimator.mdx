@@ -108,7 +108,9 @@ any other. It predicts with every IMU message and corrects with each source list
 
 The filter starts once `map` is placed. That happens with the first pose of a source whose
 `set_earth_map` is true, or with the first IMU message when no source has it. The pose that places
-`map` must be stamped exactly `earth` or `map`, or the filter never starts.
+`map` must be stamped exactly `earth` or `map`, or the filter never starts. The filter takes gravity
+along the z axis of `map`, so by default a first pose in `earth` gives `map` only its position and
+yaw, and `map` stays level.
 
 Each setting goes under `simple_ekf`, such as `simple_ekf.timer_hz`:
 
@@ -132,6 +134,7 @@ Each setting goes under `simple_ekf`, such as `simple_ekf.timer_hz`:
 | `imu_params.gyroscope_random_walk` | 1e-5 | How fast the gyroscope bias wanders |
 | `earth_map_transform.static_tf` | true | Publish `earth → map` once, as a static transform |
 | `earth_map_transform.set_earth_map` | false | Place `map` with a fixed pose. Every source must then have `set_earth_map` false, or its first pose replaces it |
+| `earth_map_transform.fix_map_attitude` | true | Keep `map` level when a first pose in `earth` places it. False takes that pose's roll and pitch too |
 | `preflight_correction.variance` | 1e-5 | How firmly the state is held at the start pose until the drone first flies |
 | `preflight_correction.position.x`, `.y`, `.z` | 0.0 | The start position in `map`, in meters |
 | `preflight_correction.orientation.roll`, `.pitch`, `.yaw` | 0.0 | The start orientation in `map`, in radians |
