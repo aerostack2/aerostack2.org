@@ -98,8 +98,9 @@ rest of the stack reads it with `get_origin`, which is what lets a mission fly t
 
 ### Simple EKF
 
-A 15-state extended Kalman filter. It predicts with the IMU and corrects with any number of
-sources listed in `update_topics`, each with its own topic, message type and noise:
+A 16-state extended Kalman filter, with the attitude as a quaternion. It predicts with the IMU and
+corrects with any number of sources listed in `update_topics`, each with its own topic, message
+type and noise:
 
 ```yaml title="config/config.yaml"
 /**:
@@ -115,18 +116,25 @@ sources listed in `update_topics`, each with its own topic, message type and noi
           rigid_body_name: "drone0"
           set_earth_map: true
           use_message_covariance: false
-          position_covariance: [1e-4, 1e-4, 1e-4]
-          orientation_covariance: [1e-5, 1e-5, 1e-5]
+          position_covariance: [1e-7, 1e-7, 1e-7]
+          orientation_covariance: [1e-6, 1e-6, 1e-6]
           is_odometry: false
 ```
+
+Each input takes its own path through the filter. Select one to see its settings and where it
+lands:
+
+<SimpleEkfFlow />
 
 The most important setting of each source is `is_odometry`, which says where its corrections land.
 An absolute source, like motion capture or a global localizer, corrects `map → odom`. A source that
 drifts, like visual odometry, corrects `odom → base_link`, so its drift never reaches the global
 frame. The default is `true` for odometry messages and `false` for everything else.
 
-While the drone waits on the ground before its first flight, the filter knows it's still and pins
-the state at the origin of `map`. That lets the IMU biases settle before take-off.
+With `platform_topic` set to `platform/info`, the filter also knows when the drone waits on the
+ground before its first flight, and pins the state at the origin of `map` until then. That lets the
+IMU biases settle before take-off. It's off by default, because the pinned estimate doesn't move
+until the drone flies, even if the drone is carried around.
 
 The plugin's [README](https://github.com/aerostack2/aerostack2/tree/main/as2_state_estimator/plugins/simple_ekf)
 covers every parameter, the supported message types and how to tune the filter.

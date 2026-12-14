@@ -138,7 +138,7 @@ function Handles() {
           : { left: SLOTS[slot] };
       const suffix = slot === "center" ? "" : `-${slot}`;
       return (
-        <span key={`${side}${suffix}`}>
+        <span key={`${side}${suffix}`} className="contents">
           <Handle
             id={`out-${side}${suffix}`}
             type="source"

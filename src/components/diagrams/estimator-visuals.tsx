@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { cn } from "@/lib/cn";
 
 type Kind = "estimated" | "fixed" | "identity";
@@ -7,15 +8,17 @@ interface Cell {
   note: string;
 }
 
-interface Row {
+interface Column {
   plugin: string;
   cells: [Cell, Cell, Cell];
 }
 
+const FRAMES = ["earth", "map", "odom", "base_link"];
 const TRANSFORMS = ["earth → map", "map → odom", "odom → base_link"];
 
-// From the plugin READMEs in as2_state_estimator/plugins.
-const ROWS: Row[] = [
+// From the plugin READMEs in as2_state_estimator/plugins. Fixed and identity
+// links are published as static transforms, estimated ones on /tf.
+const COLUMNS: Column[] = [
   {
     plugin: "ground_truth",
     cells: [
@@ -35,12 +38,18 @@ const ROWS: Row[] = [
   {
     plugin: "simple_ekf",
     cells: [
-      { kind: "fixed", note: "First pose of a source" },
+      { kind: "fixed", note: "First pose of a source, level" },
       { kind: "estimated", note: "Absolute corrections" },
       { kind: "estimated", note: "IMU and drifting sources" },
     ],
   },
 ];
+
+// Every row has a fixed height so the tree's line runs on unbroken.
+const FRAME_ROW = "h-10";
+const LINK_ROW = "h-14";
+
+const line = "absolute left-9 w-px bg-fd-border";
 
 function Pill({ cell }: { cell: Cell }) {
   return (
@@ -62,62 +71,91 @@ function Pill({ cell }: { cell: Cell }) {
   );
 }
 
-/** What each state estimator plugin puts in each transform of the TF tree. */
+function Frame({ name }: { name: string }) {
+  return (
+    <span className="relative z-10 inline-flex items-center rounded-lg border border-fd-border bg-fd-card px-2.5 py-1.5 font-mono text-xs whitespace-nowrap text-fd-foreground shadow-sm">
+      {name}
+    </span>
+  );
+}
+
+/**
+ * The TF tree the state estimator owns, earth → map → odom → base_link, with
+ * what each plugin puts in each link beside it.
+ */
 export function EstimatorTransforms() {
   return (
     <figure className="not-prose my-6">
       <div className="overflow-hidden rounded-xl border border-fd-border bg-fd-card">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[34rem] border-collapse text-sm">
+          <table className="w-full min-w-[36rem] border-collapse text-sm">
             <thead>
               <tr className="border-b border-fd-border">
-                <th className="px-4 py-2.5 text-start text-xs font-medium text-fd-muted-foreground">
-                  Plugin
+                <th className="w-32 px-4 py-2.5 text-start text-xs font-medium text-fd-muted-foreground">
+                  TF tree
                 </th>
-                {TRANSFORMS.map((transform) => (
+                {COLUMNS.map((column) => (
                   <th
-                    key={transform}
-                    className="px-3 py-2.5 text-start font-mono text-xs font-normal text-fd-foreground"
+                    key={column.plugin}
+                    className="px-3 py-2.5 text-start font-mono text-xs font-medium text-fd-foreground"
                   >
-                    {transform}
+                    {column.plugin}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {ROWS.map((row) => (
-                <tr
-                  key={row.plugin}
-                  className="border-b border-fd-border last:border-b-0"
-                >
-                  <th
-                    scope="row"
-                    className="px-4 py-3 text-start font-mono text-xs font-medium whitespace-nowrap text-fd-foreground"
-                  >
-                    {row.plugin}
-                  </th>
-                  {row.cells.map((cell, index) => (
-                    <td key={TRANSFORMS[index]} className="px-3 py-3">
-                      <Pill cell={cell} />
-                    </td>
-                  ))}
-                </tr>
-              ))}
+              {FRAMES.map((frame, index) => {
+                const first = index === 0;
+                const last = index === FRAMES.length - 1;
+                return (
+                  <Fragment key={frame}>
+                    <tr className={FRAME_ROW}>
+                      <td className="relative px-4">
+                        {/* The line runs on behind the box, so it meets it
+                            without a gap. */}
+                        <span
+                          className={cn(
+                            line,
+                            first ? "top-1/2" : "top-0",
+                            last ? "bottom-1/2" : "bottom-0",
+                          )}
+                        />
+                        <Frame name={frame} />
+                      </td>
+                      <td colSpan={COLUMNS.length} />
+                    </tr>
+                    {!last && (
+                      <tr className={LINK_ROW}>
+                        <th scope="row" className="relative px-4">
+                          <span className={cn(line, "inset-y-0")} />
+                          <span className="sr-only">{TRANSFORMS[index]}</span>
+                        </th>
+                        {COLUMNS.map((column) => (
+                          <td key={column.plugin} className="px-3">
+                            <Pill cell={column.cells[index]} />
+                          </td>
+                        ))}
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
             </tbody>
           </table>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-fd-border bg-fd-background/60 px-4 py-2.5 text-xs text-fd-muted-foreground">
           <span className="flex items-center gap-1.5">
             <Pill cell={{ kind: "estimated", note: "Estimated" }} /> updated
-            while flying
+            while flying, on /tf
           </span>
           <span className="flex items-center gap-1.5">
             <Pill cell={{ kind: "fixed", note: "Fixed" }} /> set once at the
-            start
+            start, on /tf_static
           </span>
           <span className="flex items-center gap-1.5">
             <Pill cell={{ kind: "identity", note: "Identity" }} /> left as
-            identity
+            identity, on /tf_static
           </span>
         </div>
       </div>
