@@ -24,6 +24,7 @@ import {
 } from "./diagrams/channel-visuals";
 import { ControlLoopDiagram } from "./diagrams/control-loop";
 import { ControlModeLadder } from "./diagrams/controller-visuals";
+import { SimpleEkfFlow } from "./diagrams/ekf-flow";
 import { EstimatorTransforms } from "./diagrams/estimator-visuals";
 import { FrameTree } from "./diagrams/frame-tree";
 import { LayerDiagram } from "./diagrams/layer-diagram";
@@ -77,6 +78,7 @@ export function getMDXComponents(components?: MDXComponents) {
     ReadyToFly,
     ControlModeLadder,
     EstimatorTransforms,
+    SimpleEkfFlow,
     BehaviorLifecycle,
     CitationCount,
     CitingPapers,

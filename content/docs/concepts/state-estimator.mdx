@@ -121,6 +121,11 @@ type and noise:
           is_odometry: false
 ```
 
+Each input takes its own path through the filter. Select one to see its settings and where it
+lands:
+
+<SimpleEkfFlow />
+
 The most important setting of each source is `is_odometry`, which says where its corrections land.
 An absolute source, like motion capture or a global localizer, corrects `map → odom`. A source that
 drifts, like visual odometry, corrects `odom → base_link`, so its drift never reaches the global
